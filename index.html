@@ -8,6 +8,10 @@
   window.SUPABASE_PUBLISHABLE_KEY = "sb_publishable_yPXzhuqPnic4utsop2S5Jg_6l46XTVa";
 </script>
 <script src="./support.js"></script>
+<script>
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 <x-dc>
@@ -103,13 +107,13 @@
           <p style="margin:5px 0 0;font-size:13.5px;color:#8C8175;letter-spacing:.02em">fitness · coisas da vida · o despertar</p>
 
           <div style="display:flex;gap:12px;margin-top:16px">
-            <a href="https://www.instagram.com/fitnessspaula/" target="_blank" rel="noopener noreferrer" style="width:42px;height:42px;border-radius:14px;background:#fff;border:1px solid rgba(212,175,106,.35);box-shadow:0 4px 12px -6px rgba(180,140,70,.35);display:flex;align-items:center;justify-content:center;transition:transform .18s,box-shadow .18s,background .18s" style-hover="transform:translateY(-3px);box-shadow:0 8px 18px -6px rgba(180,140,70,.5);background:#FFFBF2" aria-label="Instagram">
+            <a href="https://www.instagram.com/fitnessspaula/" target="_blank" rel="noopener noreferrer" onClick="{{ trackInstagramClick }}" style="width:42px;height:42px;border-radius:14px;background:#fff;border:1px solid rgba(212,175,106,.35);box-shadow:0 4px 12px -6px rgba(180,140,70,.35);display:flex;align-items:center;justify-content:center;transition:transform .18s,box-shadow .18s,background .18s" style-hover="transform:translateY(-3px);box-shadow:0 8px 18px -6px rgba(180,140,70,.5);background:#FFFBF2" aria-label="Instagram">
               <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#B0794F" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="#B0794F" stroke="none"/></svg>
             </a>
-            <a href="#" style="width:42px;height:42px;border-radius:14px;background:#fff;border:1px solid rgba(212,175,106,.35);box-shadow:0 4px 12px -6px rgba(180,140,70,.35);display:flex;align-items:center;justify-content:center;transition:transform .18s,box-shadow .18s,background .18s" style-hover="transform:translateY(-3px);box-shadow:0 8px 18px -6px rgba(180,140,70,.5);background:#FFFBF2" aria-label="WhatsApp">
+            <a href="{{ waHref }}" target="_blank" rel="noopener noreferrer" onClick="{{ trackWaIconClick }}" style="width:42px;height:42px;border-radius:14px;background:#fff;border:1px solid rgba(212,175,106,.35);box-shadow:0 4px 12px -6px rgba(180,140,70,.35);display:flex;align-items:center;justify-content:center;transition:transform .18s,box-shadow .18s,background .18s" style-hover="transform:translateY(-3px);box-shadow:0 8px 18px -6px rgba(180,140,70,.5);background:#FFFBF2" aria-label="WhatsApp">
               <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#B0794F" stroke-width="1.7"><path d="M4 20l1.4-4A8 8 0 1 1 8 18.6z" stroke-linejoin="round" stroke-linecap="round"/></svg>
             </a>
-            <a href="https://www.tiktok.com/@paulinhaspe" target="_blank" rel="noopener noreferrer" style="width:42px;height:42px;border-radius:14px;background:#fff;border:1px solid rgba(212,175,106,.35);box-shadow:0 4px 12px -6px rgba(180,140,70,.35);display:flex;align-items:center;justify-content:center;transition:transform .18s,box-shadow .18s,background .18s" style-hover="transform:translateY(-3px);box-shadow:0 8px 18px -6px rgba(180,140,70,.5);background:#FFFBF2" aria-label="TikTok">
+            <a href="https://www.tiktok.com/@paulinhaspe" target="_blank" rel="noopener noreferrer" onClick="{{ trackTiktokClick }}" style="width:42px;height:42px;border-radius:14px;background:#fff;border:1px solid rgba(212,175,106,.35);box-shadow:0 4px 12px -6px rgba(180,140,70,.35);display:flex;align-items:center;justify-content:center;transition:transform .18s,box-shadow .18s,background .18s" style-hover="transform:translateY(-3px);box-shadow:0 8px 18px -6px rgba(180,140,70,.5);background:#FFFBF2" aria-label="TikTok">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B0794F" stroke-width="1.7"><path d="M9 8.5v7.5a3 3 0 1 1-2.4-2.94" stroke-linecap="round"/><path d="M9 3v9M9 3c.6 2.4 2.2 3.6 4.4 3.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </a>
           </div>
@@ -270,6 +274,71 @@ class Component extends DCLogic {
 
   say(t) { return { type: "say", text: t }; }
 
+  // --- rastreamento (analytics) ---
+  getSessionId() {
+    if (this._sessionId) return this._sessionId;
+    try {
+      let id = sessionStorage.getItem("fp_session_id");
+      if (!id) {
+        id = crypto.randomUUID ? crypto.randomUUID() : this._uuidFallback();
+        sessionStorage.setItem("fp_session_id", id);
+      }
+      this._sessionId = id;
+      return id;
+    } catch (e) {
+      if (!this._sessionId) this._sessionId = crypto.randomUUID ? crypto.randomUUID() : this._uuidFallback();
+      return this._sessionId;
+    }
+  }
+
+  _uuidFallback() {
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+      const r = (Math.random() * 16) | 0, v = c === "x" ? r : (r & 0x3) | 0x8;
+      return v.toString(16);
+    });
+  }
+
+  _utmParams() {
+    try {
+      const p = new URLSearchParams(window.location.search);
+      return {
+        utm_source: p.get("utm_source") || null,
+        utm_medium: p.get("utm_medium") || null,
+        utm_campaign: p.get("utm_campaign") || null,
+        utm_content: p.get("utm_content") || null,
+        utm_term: p.get("utm_term") || null
+      };
+    } catch (e) {
+      return {};
+    }
+  }
+
+  trackEvent(eventType, metadata) {
+    if (!window.SUPABASE_URL || !window.SUPABASE_PUBLISHABLE_KEY) {
+      console.warn("[events] Supabase não configurado; evento não registrado.", eventType, metadata);
+      return;
+    }
+    const body = {
+      event_type: eventType,
+      session_id: this.getSessionId(),
+      metadata: metadata || {},
+      page_path: window.location.pathname,
+      referrer: document.referrer || null,
+      user_agent: navigator.userAgent,
+      ...this._utmParams()
+    };
+    fetch(window.SUPABASE_URL + "/rest/v1/events", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": window.SUPABASE_PUBLISHABLE_KEY,
+        "Authorization": "Bearer " + window.SUPABASE_PUBLISHABLE_KEY,
+        "Prefer": "return=minimal"
+      },
+      body: JSON.stringify(body)
+    }).catch((e) => console.warn("[events] falha ao registrar evento:", eventType, e));
+  }
+
   get flows() {
     const S = this.say.bind(this);
     return {
@@ -366,6 +435,7 @@ class Component extends DCLogic {
         S("Você está pronta para caminhar ao lado de mulheres que entendem exatamente o que você está vivendo?"),
         { type: "choices", options: [
           { label: "Sim, quero entrar!", insert: [
+            { type: "track", event: "chat_group_accepted" },
             S("Que alegria, diva {{nome}}. ❤️"),
             S("Antes de te mandar o link, separei umas dicas rápidas pra você aproveitar melhor o grupo."),
             S("1. Quando entrar, se apresente. Diga seu nome e escreva: \"Estou pronta para recomeçar.\""),
@@ -376,6 +446,7 @@ class Component extends DCLogic {
             S("Você vai perceber que não está sozinha. ❤️")
           ] },
           { label: "Ainda não tenho certeza", insert: [
+            { type: "track", event: "chat_group_declined" },
             S("Tudo bem, {{nome}}. Não precisa decidir agora."),
             S("O convite vai continuar de pé sempre que você quiser."),
             S("Se mudar de ideia, é só me chamar por aqui. Estou à disposição. ❤️")
@@ -384,6 +455,8 @@ class Component extends DCLogic {
       ]
     };
   }
+
+  componentDidMount() { this.trackEvent("page_view", { title: document.title }); }
 
   componentDidUpdate() { if (this.scrollEl) this.scrollEl.scrollTop = this.scrollEl.scrollHeight; }
 
@@ -437,6 +510,9 @@ class Component extends DCLogic {
     } else if (step.type === "set") {
       this[step.field] = step.value;
       this.advance();
+    } else if (step.type === "track") {
+      this.trackEvent(step.event, step.meta || {});
+      this.advance();
     }
   }
 
@@ -459,9 +535,11 @@ class Component extends DCLogic {
         whatsapp: this.whatsapp || null,
         email: this.email || null,
         source: "chat_reencontrar",
-        newsletter_opt_in: this.newsletterOptIn === true
+        newsletter_opt_in: this.newsletterOptIn === true,
+        session_id: this.getSessionId()
       })
-    }).catch((e) => console.warn("[leads] falha ao salvar contato:", e));
+    }).then(() => this.trackEvent("lead_saved", { newsletter_opt_in: this.newsletterOptIn === true }))
+      .catch((e) => console.warn("[leads] falha ao salvar contato:", e));
   }
 
   pickChoice(opt) {
@@ -475,7 +553,12 @@ class Component extends DCLogic {
     const step = this.state.input; if (!step) return;
     const val = (this.state.inputText || "").trim();
     if (!val && !step.optional && !skip) return;
-    if (step.field && val) this[step.field] = val;
+    if (step.field && val) {
+      this[step.field] = val;
+      if (step.field === "name") this.trackEvent("chat_name_given", { value_len: val.length });
+      if (step.field === "whatsapp") this.trackEvent("chat_whatsapp_given", {});
+      if (step.field === "email") this.trackEvent("chat_email_given", {});
+    }
     const shown = (skip || !val) ? "pular por agora" : val;
     this.setState(s => ({ messages: [...s.messages, { from: "user", text: shown }], input: null, mode: "typing", inputText: "" }));
     this.timer = setTimeout(() => this.advance(), 480);
@@ -483,6 +566,8 @@ class Component extends DCLogic {
 
   clickCta(step) {
     const url = step.href === "wa" ? this.wa : step.href === "group" ? this.groupLink : step.href;
+    if (step.href === "group") this.trackEvent("chat_group_cta_click", { href: "group", url });
+    else if (step.href === "wa") this.trackEvent("chat_wa_cta_click", { href: "wa", url });
     window.open(url, "_blank");
     this.setState({ cta: null, mode: "typing" });
     this.timer = setTimeout(() => this.advance(), 550);
@@ -491,11 +576,15 @@ class Component extends DCLogic {
   openChat(flowName) {
     this.pendingFlow = flowName || null;
     const resume = this.state.messages.length > 0;
+    this.trackEvent("chat_opened", { entry: flowName || "bio" });
     this.setState({ chatOpen: true, started: resume });
   }
   closeChat() { this.setState({ chatOpen: false }); }
 
-  openCardModal() { this.setState({ cardModalOpen: true }); }
+  openCardModal() {
+    this.trackEvent("card_modal_opened", { card: "resgate_de_si" });
+    this.setState({ cardModalOpen: true });
+  }
   closeCardModal() { this.setState({ cardModalOpen: false }); }
 
   iniciar() {
@@ -552,7 +641,11 @@ class Component extends DCLogic {
       panelStyle: { position: "absolute", inset: 0, display: "flex", flexDirection: "column", background: "#F2ECE0", transform: this.state.chatOpen ? "translateY(0)" : "translateY(100%)", transition: "transform .42s cubic-bezier(.22,1,.36,1)", boxShadow: "0 -10px 40px -10px rgba(0,0,0,.4)", zIndex: 2 },
       openResgateModal: () => this.openCardModal(),
       closeCardModal: () => this.closeCardModal(),
-      goToWhatsapp: () => window.open(this.wa, "_blank"),
+      goToWhatsapp: () => { this.trackEvent("whatsapp_cta_click", { source: "resgate_modal" }); window.open(this.wa, "_blank"); },
+      waHref: this.wa,
+      trackInstagramClick: () => this.trackEvent("link_click_instagram", { url: "https://www.instagram.com/fitnessspaula/" }),
+      trackTiktokClick: () => this.trackEvent("link_click_tiktok", { url: "https://www.tiktok.com/@paulinhaspe" }),
+      trackWaIconClick: () => this.trackEvent("link_click_whatsapp_icon", { url: this.wa }),
       cardModalScrimStyle: { position: "absolute", inset: 0, background: "rgba(20,15,8,.4)", backdropFilter: "blur(2px)", opacity: this.state.cardModalOpen ? 1 : 0, pointerEvents: this.state.cardModalOpen ? "auto" : "none", transition: "opacity .28s ease", zIndex: 3 },
       cardModalPanelStyle: { position: "absolute", left: "20px", right: "20px", top: "50%", transform: this.state.cardModalOpen ? "translateY(-50%) scale(1)" : "translateY(-50%) scale(.92)", opacity: this.state.cardModalOpen ? 1 : 0, pointerEvents: this.state.cardModalOpen ? "auto" : "none", borderRadius: "22px", overflow: "hidden", background: "#fff", boxShadow: "0 30px 60px -20px rgba(0,0,0,.45)", transition: "transform .32s cubic-bezier(.22,1,.36,1), opacity .28s ease", zIndex: 3 }
     };

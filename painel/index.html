@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Central de Métricas — Paula Sperandio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+  window.SUPABASE_URL = "https://rsftlzlagnmtjobcolpy.supabase.co";
+  window.SUPABASE_PUBLISHABLE_KEY = "sb_publishable_yPXzhuqPnic4utsop2S5Jg_6l46XTVa";
+</script>
+<style>
+  :root{
+    --gold:#B0794F; --gold-soft:rgba(212,175,106,.35); --cream:#F5EFE5;
+    --ink:#2B2723; --muted:#8C8175; --green:#218A5B;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#faf7f1;color:var(--ink);font-family:'Instrument Sans',system-ui,sans-serif;min-height:100vh}
+  h1,h2,h3{font-family:'Newsreader',serif;font-weight:500;margin:0}
+  a{color:var(--green)}
+  .wrap{max-width:960px;margin:0 auto;padding:24px 18px 60px}
+
+  /* login */
+  #login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+  .login-card{width:100%;max-width:360px;background:#fff;border:1px solid var(--gold-soft);border-radius:20px;padding:30px 26px;box-shadow:0 20px 50px -20px rgba(120,85,50,.35)}
+  .login-card h1{font-size:22px;margin-bottom:6px}
+  .login-card p{color:var(--muted);font-size:13px;margin:0 0 22px}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+  .field input{width:100%;padding:11px 13px;border-radius:12px;border:1px solid rgba(0,0,0,.12);font-family:inherit;font-size:14px;outline:none}
+  .field input:focus{border-color:var(--gold)}
+  .btn{border:none;border-radius:12px;padding:12px 18px;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:transform .15s}
+  .btn:hover{transform:translateY(-1px)}
+  .btn-primary{width:100%;background:linear-gradient(135deg,#33A876,var(--green));color:#fff;margin-top:6px}
+  .btn-ghost{background:transparent;color:var(--muted);text-decoration:underline;padding:8px 0}
+  #login-error{color:#b3261e;font-size:12.5px;margin-top:10px;min-height:16px}
+
+  /* dashboard */
+  #dashboard-screen{display:none}
+  .top-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:10px}
+  .top-bar h1{font-size:24px}
+  .top-bar .sub{color:var(--muted);font-size:12.5px;margin-top:2px}
+
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:28px}
+  .tile{background:#fff;border:1px solid var(--gold-soft);border-radius:16px;padding:16px 18px}
+  .tile .num{font-family:'Newsreader',serif;font-size:28px;color:var(--ink)}
+  .tile .label{font-size:11.5px;letter-spacing:.04em;color:var(--muted);text-transform:uppercase;margin-top:4px}
+  .tile.highlight{background:linear-gradient(150deg,#EEDFC6,#E4CFAC);border-color:transparent}
+
+  section{background:#fff;border:1px solid var(--gold-soft);border-radius:16px;padding:18px 20px;margin-bottom:20px}
+  section h2{font-size:17px;margin-bottom:14px}
+
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{text-align:left;padding:9px 8px;border-bottom:1px solid rgba(0,0,0,.06)}
+  th{color:var(--muted);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.03em}
+  tr:last-child td{border-bottom:none}
+  .pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:600}
+  .pill.yes{background:rgba(33,138,91,.12);color:var(--green)}
+  .pill.no{background:rgba(0,0,0,.06);color:var(--muted)}
+
+  .funnel-row{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+  .funnel-label{width:150px;flex:none;font-size:13px;color:var(--ink)}
+  .funnel-bar-wrap{flex:1;background:rgba(0,0,0,.05);border-radius:8px;overflow:hidden;height:26px;position:relative}
+  .funnel-bar{height:100%;background:linear-gradient(90deg,#E4CFAC,var(--gold))}
+  .funnel-count{width:130px;flex:none;text-align:right;font-size:12.5px;color:var(--muted)}
+
+  .empty{color:var(--muted);font-size:13px;padding:6px 0}
+  .loading{color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+
+  <div id="login-screen">
+    <div class="login-card">
+      <h1>Central de Métricas</h1>
+      <p>Área restrita — entre com o login da Paula.</p>
+      <form id="login-form">
+        <div class="field">
+          <label for="email">E-mail</label>
+          <input id="email" type="email" autocomplete="username" required>
+        </div>
+        <div class="field">
+          <label for="password">Senha</label>
+          <input id="password" type="password" autocomplete="current-password" required>
+        </div>
+        <button class="btn btn-primary" type="submit">Entrar</button>
+        <div id="login-error"></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="dashboard-screen">
+    <div class="wrap">
+      <div class="top-bar">
+        <div>
+          <h1>Central de Métricas</h1>
+          <div class="sub">Link na bio + chat da Paula</div>
+        </div>
+        <button class="btn btn-ghost" id="logout-btn">Sair</button>
+      </div>
+
+      <div id="tiles" class="tiles">
+        <div class="loading">Carregando números…</div>
+      </div>
+
+      <section>
+        <h2>Cliques por link</h2>
+        <div id="links-table"><div class="loading">Carregando…</div></div>
+      </section>
+
+      <section>
+        <h2>Funil do chat</h2>
+        <div id="funnel"><div class="loading">Carregando…</div></div>
+      </section>
+
+      <section>
+        <h2>Leads</h2>
+        <div id="leads-table"><div class="loading">Carregando…</div></div>
+      </section>
+    </div>
+  </div>
+
+<script src="./dashboard.js"></script>
+</body>
+</html>
